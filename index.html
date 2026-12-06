@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habitat Negócios Imobiliários — Rancharia e Região</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #070708;
+      --surface: #0f0f12;
+      --surface-2: #16161b;
+      --gold: #d4a838;
+      --gold-bright: #e6c15c;
+      --gold-border: rgba(212, 168, 56, 0.24);
+      --gold-pill: rgba(212, 168, 56, 0.1);
+      --text: #f7f6f2;
+      --muted: #9e9c95;
+      --line: rgba(255, 255, 255, 0.08);
+      --wa: #25d366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(7, 7, 8, 0.64);
+      backdrop-filter: blur(18px) saturate(135%);
+      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    .hdr-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand {
+      min-width: 0;
+      flex: 1;
+      gap: 10px;
+    }
+    .brand-logo-custom {
+      height: 40px;
+      width: auto;
+      max-width: 58px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .wordmark-hdr {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.08;
+      min-width: 0;
+    }
+    .wordmark-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .dot-i {
+      position: relative;
+      display: inline-block;
+    }
+    .dot-i::after {
+      content: "";
+      position: absolute;
+      width: 0.22em;
+      height: 0.22em;
+      border-radius: 50%;
+      background: var(--gold-bright);
+      top: 0.14em;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .wordmark-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .wordmark-creci {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer {
+      display: none;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      padding: 14px 20px 18px;
+    }
+    .drawer.open { display: block; }
+    .drawer-links { display: flex; flex-direction: column; gap: 10px; }
+    .drawer-links a, .drawer-links button {
+      text-align: left;
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 0;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .hero { padding: 34px 0 24px; }
+    .region-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--gold-pill);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-bottom: 18px;
+    }
+    .region-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(40px, 9.5vw, 64px);
+      font-weight: 600;
+      line-height: 1.02;
+      margin-bottom: 16px;
+      color: var(--text);
+      max-width: 720px;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold-bright); font-weight: 700; }
+    .hero p {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.65;
+      max-width: 560px;
+      margin-bottom: 24px;
+    }
+    .hero-btns { display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: 100%; max-width: 340px; margin: 0 auto; }
+    .btn-primary-gold {
+      background: var(--gold);
+      color: #0b0b0c;
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 22px;
+      font-size: 14.5px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-primary-gold:hover { background: var(--gold-bright); }
+
+    .eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .filter-bar-wrap {
+      margin: 8px auto 18px;
+      width: 100%;
+    }
+    .filter-toggle-btn {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 16px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+    .filter-toggle-btn:hover,
+    .filter-toggle-btn.has-active {
+      border-color: var(--gold-border);
+    }
+    .filter-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .filter-badge-count {
+      background: var(--gold);
+      color: #0b0b0c;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .filter-badge-count.show { display: inline-block; }
+    .filter-toggle-right {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .filter-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px 18px;
+    }
+    .filter-panel.open { display: block; }
+    .filter-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .filter-panel h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.08;
+    }
+    .btn-clear {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-clear:hover { color: var(--text); border-color: var(--gold-border); }
+    .filter-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 720px) {
+      .hero-btns { flex-direction: row; max-width: none; }
+      .filter-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 980px) {
+      .filter-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .field label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px 13px;
+      color: var(--text);
+      font-size: 14.5px;
+      font-family: inherit;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--gold-border);
+    }
+    .field textarea { min-height: 82px; }
+    .city-shortcuts {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--gold);
+      color: #0b0b0c;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 10px 0 18px;
+    }
+    .results-meta strong { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .sort-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sort-control label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .sort-control select {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 11px;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .tracks-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-bottom: 52px;
+      overflow-x: clip;
+    }
+    .track-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .track-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .track-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.08;
+      color: var(--text);
+    }
+    .track-title em {
+      font-style: italic;
+      color: var(--gold-bright);
+    }
+    .track-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .prop-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: auto;
+      touch-action: pan-x pan-y;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 8px;
+      margin-bottom: 0;
+      scrollbar-width: thin;
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+    }
+
+    .prop-card {
+      flex: 0 0 86%;
+      max-width: 360px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    @media (min-width: 760px) {
+      .prop-card {
+        flex: 0 0 340px;
+      }
+    }
+    .prop-card:hover { border-color: var(--gold-border); }
+    .prop-media {
+      position: relative;
+      height: 235px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      overflow: hidden;
+    }
+    .card-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(7, 7, 8, 0.36);
+      color: rgba(247, 246, 242, 0.78);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(3px);
+      opacity: 0.72;
+      transition: opacity 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .prop-card:hover .card-nav-btn,
+    .card-nav-btn:focus-visible {
+      opacity: 0.95;
+      background: rgba(7, 7, 8, 0.58);
+      border-color: rgba(212, 168, 56, 0.45);
+      color: var(--gold-bright);
+    }
+    .card-nav-prev { left: 8px; }
+    .card-nav-next { right: 8px; }
+    .prop-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prop-media::after {
+      display: none;
+    }
+    .no-photo-label {
+      position: relative;
+      z-index: 1;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(7, 7, 8, 0.65);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-group {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 92px);
+    }
+    .badge-type {
+      background: var(--gold);
+      color: #0b0b0c;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 7px;
+    }
+    .badge-destaque {
+      background: rgba(10, 10, 13, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-bright);
+      border: 1px solid rgba(230, 193, 92, 0.48);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4.5px 9px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .featured-strip {
+      display: none;
+      margin: 0 0 22px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      overflow: hidden;
+    }
+    .featured-strip.show { display: block; }
+    .featured-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .featured-strip-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--text);
+    }
+    .featured-strip-title em { font-style: italic; color: var(--gold-bright); }
+    .featured-mini-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 14px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+    }
+    .featured-mini-card {
+      flex: 0 0 78%;
+      max-width: 320px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid rgba(212, 168, 56, 0.28);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    @media (min-width: 720px) {
+      .featured-mini-card {
+        flex: 0 0 310px;
+      }
+    }
+    .featured-mini-card:hover {
+      border-color: var(--gold-bright);
+      transform: translateY(-1px);
+    }
+    .featured-mini-thumb {
+      width: 78px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+    .featured-mini-info { min-width: 0; flex: 1; }
+    .featured-mini-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-bright);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .featured-mini-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .featured-mini-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .featured-mini-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      margin-top: 2px;
+    }
+    .badge-code {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      background: rgba(7, 7, 8, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+    }
+    .prop-loc-overlay {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 11px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .prop-loc-overlay span.pin { color: var(--gold); }
+    .prop-photo-count {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(7, 7, 8, 0.75);
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .prop-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .prop-price {
+      font-size: 25px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .prop-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 25px;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .prop-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .prop-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 12px;
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .prop-specs span { color: var(--gold); }
+    .prop-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 8px; }
+    .btn-details {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-wa-card {
+      background: var(--wa);
+      border: none;
+      color: #06140b;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .solutions { padding: 12px 0 54px; }
+    .solutions-head { text-align: center; margin-bottom: 26px; }
+    .solutions h2 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.08;
+    }
+    .solutions h2 em { font-style: italic; color: var(--gold-bright); }
+    .sol-list { display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 900px) { .sol-list { display: grid; grid-template-columns: repeat(3, 1fr); } }
+    .sol-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+    .sol-card.featured { border-color: var(--gold-border); }
+    .sol-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--gold-pill);
+      border: 1px solid var(--gold-border);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+    .sol-card h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .sol-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+    .sol-link {
+      margin-top: auto;
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 36px 0 28px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .foot-cols { display: grid; grid-template-columns: 1fr; gap: 24px; margin: 0 0 26px; }
+    @media (min-width: 760px) { .foot-cols { grid-template-columns: repeat(2, 1fr); } }
+    .foot-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 10px;
+    }
+    .foot-cols a { color: var(--text); text-decoration: none; }
+    .social-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-width: 320px; }
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .social-btn svg { flex-shrink: 0; }
+    .foot-bottom {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .btn-corretor {
+      background: var(--surface-2);
+      border: 1px solid var(--gold-border);
+      color: var(--gold-bright);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+      overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .full { grid-column: 1 / -1; }
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remember-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+    .msg { padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 13px; display: none; }
+    .msg.show { display: block; }
+    .msg.err { background: rgba(229, 83, 83, 0.16); color: #ff9d9d; border: 1px solid #e55353; }
+    .msg.ok { background: rgba(37, 211, 102, 0.14); color: #8ef0b0; border: 1px solid #25d366; }
+    .tbl-wrap { overflow-x: auto; margin-top: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+    th { background: var(--surface-2); color: var(--gold); }
+    .btn-sm { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-del { background: rgba(229, 83, 83, 0.16); border-color: #e55353; color: #ff9d9d; }
+    .inline-ico { display: inline-flex; align-items: center; justify-content: center; vertical-align: -2px; color: var(--gold); flex-shrink: 0; }
+    .spec-item { display: inline-flex; align-items: center; gap: 5px; }
+    .loc-line { display: inline-flex; align-items: center; gap: 5px; }
+    .photo-pill-inner { display: inline-flex; align-items: center; gap: 4px; }
+    .fab-wa {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--wa);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      font-size: 25px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container hdr-inner">
+      <a class="brand" href="#topo">
+        <img id="brandLogoImg" class="brand-logo-custom" src="data:image/png;base64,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" alt="Habitat Negócios Imobiliários" />
+        <span class="wordmark-hdr">
+          <span class="wordmark-title">Hab<span class="dot-i">ı</span>tat</span>
+          <span class="wordmark-sub">Negócios Imobiliários</span>
+          <span class="wordmark-creci">CRECI 97452-F / 022782-J</span>
+        </span>
+      </a>
+      <div class="hdr-actions">
+        <button class="icon-btn" type="button" id="btnMenu" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+    <nav class="drawer" id="navDrawer">
+      <div class="container drawer-links">
+        <a href="#imoveis">Explorar Imóveis</a>
+        <a href="#atendimento">Atendimento e Contatos</a>
+
+      </div>
+    </nav>
+  </header>
+  <main id="topo">
+    <section class="hero container">
+      <div class="region-pill">
+        <span class="region-dot"></span>
+        <span>Rancharia e Região</span>
+      </div>
+
+      <h1>O seu novo endereço de <em>excelência</em> na região.</h1>
+
+      <p>Curadoria exclusiva em imóveis residenciais, comerciais e rurais. Atendimento próximo, segurança documental e assessoria completa até a entrega das chaves.</p>
+
+      <div class="hero-btns">
+        <a class="btn-primary-gold" href="#imoveis">Explorar Imóveis ↓</a>
+      </div>
+    </section>
+
+    <section class="container" id="imoveis">
+      <div class="filter-bar-wrap">
+        <button class="filter-toggle-btn" type="button" id="btnToggleFilter" aria-expanded="false" aria-controls="filterPanel">
+          <span class="filter-toggle-left">
+            <span>Filtros</span>
+            <span class="filter-badge-count" id="filterCountBadge">0</span>
+          </span>
+          <span class="filter-toggle-right" id="filterToggleLabel">Abrir</span>
+        </button>
+
+        <form class="filter-panel" id="filterPanel">
+          <div class="filter-head">
+            <div>
+              <span class="eyebrow">BUSCA INTELIGENTE</span>
+              <h2>Filtrar Imóveis</h2>
+            </div>
+            <button class="btn-clear" type="button" id="btnClearFilters">Limpar filtros</button>
+          </div>
+
+          <div class="filter-grid">
+            <div class="field">
+              <label for="fCidade">CIDADE</label>
+              <select id="fCidade">
+                <option value="">Todas as cidades</option>
+                <option value="Rancharia">Rancharia</option>
+                <option value="Quatá">Quatá</option>
+                <option value="João Ramalho">João Ramalho</option>
+                <option value="Presidente Venceslau">Presidente Venceslau</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fBairro">BAIRRO</label>
+              <select id="fBairro">
+                <option value="">Todos os bairros</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fFin">FINALIDADE</label>
+              <select id="fFin">
+                <option value="">Venda e Locação</option>
+                <option value="Venda">Venda</option>
+                <option value="Locação">Locação</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fTipo">TIPO DE IMÓVEL</label>
+              <select id="fTipo">
+                <option value="">Todos os tipos</option>
+                <option value="Casa">Casa</option>
+                <option value="Kitnet">Kitnet</option>
+                <option value="Terreno">Terreno</option>
+                <option value="Chácara / Sítio">Chácara / Sítio</option>
+                <option value="Comercial">Comercial</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fBusca">CÓDIGO OU PALAVRA-CHAVE</label>
+              <input type="text" id="fBusca" placeholder="Ex: HB-001, piscina, centro..." />
+            </div>
+            <div class="field">
+              <label for="fValorMax">VALOR MÁXIMO (R$)</label>
+              <input type="number" id="fValorMax" min="0" step="1000" placeholder="Ex: 350000" class="tabular" />
+            </div>
+          </div>
+
+          <div class="city-shortcuts" id="cityChips">
+            <span>Cidades:</span>
+            <button class="chip active" type="button" data-city="">Todas</button>
+            <button class="chip" type="button" data-city="Rancharia">Rancharia</button>
+            <button class="chip" type="button" data-city="Quatá">Quatá</button>
+            <button class="chip" type="button" data-city="João Ramalho">João Ramalho</button>
+            <button class="chip" type="button" data-city="Presidente Venceslau">Presidente Venceslau</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="results-meta">
+        <strong id="countTxt">Carregando imóveis...</strong>
+
+      </div>
+
+      <div class="featured-strip" id="featuredStrip">
+        <div class="featured-strip-head">
+          <div>
+            <span class="eyebrow" style="margin-bottom:2px">SELEÇÃO HABITAT</span>
+            <h2 class="featured-strip-title" id="featuredStripTitle">Imóveis em <em>Destaque</em></h2>
+          </div>
+
+        </div>
+        <div class="featured-mini-grid" id="featuredMiniGrid"></div>
+      </div>
+
+      <div class="prop-grid" id="grid"></div>
+    </section>
+
+    <section class="container solutions" id="atendimento">
+      <div class="solutions-head">
+        <span class="eyebrow">CANAIS DIRETOS</span>
+        <h2>Atendimento <em>Especializado</em></h2>
+      </div>
+
+      <div class="sol-list">
+        <article class="sol-card featured">
+          <div class="sol-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h2"/><path d="M13 10h2"/><path d="M9 14h2"/><path d="M13 14h2"/><path d="M10 21v-4h4v4"/></svg></div>
+          <h3>Venda e Financiamento</h3>
+          <p>Compra de imóveis e simulação de financiamento habitacional diretamente com o corretor <strong>Fábio Araújo da Fonseca</strong> (CRECI 97452-F / 022782-J).</p>
+          <a class="sol-link" id="solWaFabio" target="_blank" rel="noopener">WHATSAPP FÁBIO: (18) 99781-7100 →</a>
+        </article>
+
+        <article class="sol-card">
+          <div class="sol-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="m17 6 3 3"/><path d="m14.5 8.5 3 3"/></svg></div>
+          <h3>Locação e Administração</h3>
+          <p>Gestão transparente de locações urbanas e comerciais pela central da Habitat, com suporte completo para proprietários e inquilinos.</p>
+          <a class="sol-link" id="solWaLoc" target="_blank" rel="noopener">WHATSAPP LOCAÇÃO: (18) 99807-0521 →</a>
+        </article>
+
+        <article class="sol-card">
+          <div class="sol-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.35-6-11a6 6 0 1 1 12 0c0 5.65-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></div>
+          <h3>Escritório Presencial</h3>
+          <p><strong>Rua Adhemar de Barros, 264 — Rancharia/SP</strong><br/>Segunda a sexta: 9h às 12h e 14h às 18h<br/>Sábado e domingo: Fechado</p>
+          <a class="sol-link" href="https://www.google.com/maps/search/?api=1&query=Rua+Adhemar+de+Barros,+264,+Rancharia+-+SP" target="_blank" rel="noopener">ABRIR NO GOOGLE MAPS ↗</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot-cols">
+        <div>
+          <span class="foot-label">HABITAT NEGÓCIOS IMOBILIÁRIOS</span>
+          <p style="color:var(--text);font-weight:600">CRECI 97452-F / 022782-J</p>
+          <p style="margin-top:4px">Rua Adhemar de Barros, 264 — Rancharia/SP</p>
+          <p style="margin-top:8px">E-mail: <a href="mailto:Habitat.atendimento@outlook.com">Habitat.atendimento@outlook.com</a></p>
+        </div>
+
+        <div>
+          <span class="foot-label">REDES SOCIAIS</span>
+          <div class="social-stack" style="margin-top:0">
+            <a class="social-btn" href="https://www.instagram.com/habitatnegociosimobiliarios" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d4a838" stroke-width="2">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="1" fill="#d4a838" stroke="none"/>
+              </svg>
+              <span>@habitatnegociosimobiliarios</span>
+            </a>
+            <a class="social-btn" href="https://www.facebook.com/share/1KGvRWU3bw/" target="_blank" rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877f2">
+                <path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8v3.2h2.8V21h2.7z"/>
+              </svg>
+              <span>Habitat Negócios Imobiliários (Facebook)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot-bottom">
+        <span>© 2026 Habitat Negócios Imobiliários. Todos os direitos reservados.</span>
+        <button type="button" id="btnOpenAdm" aria-label="Acesso restrito" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1"></button>
+      </div>
+    </div>
+  </footer>
+
+  <a class="fab-wa" id="fabWa" target="_blank" rel="noopener" aria-label="WhatsApp Habitat"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></a>
+
+  <div class="modal-bg" id="detModal">
+    <div class="modal-card" style="max-width:640px">
+      <div class="modal-head">
+        <strong id="detTitle" class="font-serif" style="font-size:26px;color:var(--gold-bright)">Detalhes do Imóvel</strong>
+        <button class="btn-sm" type="button" id="btnCloseDet">Fechar</button>
+      </div>
+      <div id="detBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="admModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong style="color:var(--gold);font-size:18px">Painel Administrativo — Corretor</strong>
+        <button class="btn-sm" type="button" id="btnCloseAdm">Fechar</button>
+      </div>
+      <div class="msg" id="admMsg"></div>
+
+      <div id="loginBox">
+        <form id="loginForm" class="fgrid">
+          <div class="field"><label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" required /></div>
+          <div class="field"><label for="lPass">Senha</label><input type="password" id="lPass" autocomplete="current-password" required /></div>
+          <div class="full">
+            <label class="remember-row" for="lRemember">
+              <input type="checkbox" id="lRemember" checked />
+              <span>Lembrar de mim neste aparelho</span>
+            </label>
+            <button class="btn-primary-gold" type="submit">Entrar</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="dashBox" style="display:none">
+        <div class="modal-head" style="border-bottom:none;padding-bottom:0">
+          <span id="whoTxt" style="font-size:13px;color:var(--muted)"></span>
+          <button class="btn-sm" type="button" id="btnOut">Sair</button>
+        </div>
+
+        <form id="cadForm">
+          <input type="hidden" id="editId" />
+          <div class="fgrid">
+            <div class="field"><label for="cCod">Código</label><input type="text" id="cCod" placeholder="HB-001" /></div>
+            <div class="field"><label for="cTit">Título *</label><input type="text" id="cTit" required /></div>
+            <div class="field">
+              <label for="cFin">Finalidade *</label>
+              <select id="cFin"><option value="Venda">Venda</option><option value="Locação">Locação</option></select>
+            </div>
+            <div class="field">
+              <label for="cTipo">Tipo *</label>
+              <select id="cTipo">
+                <option value="Casa">Casa</option>
+                <option value="Kitnet">Kitnet</option>
+                <option value="Terreno">Terreno</option>
+                <option value="Chácara / Sítio">Chácara / Sítio</option>
+                <option value="Comercial">Comercial</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cCid">Cidade *</label>
+              <select id="cCid">
+                <option value="Rancharia">Rancharia</option>
+                <option value="Quatá">Quatá</option>
+                <option value="João Ramalho">João Ramalho</option>
+                <option value="Presidente Venceslau">Presidente Venceslau</option>
+              </select>
+            </div>
+            <div class="field"><label for="cBai">Bairro *</label><input type="text" id="cBai" required /></div>
+            <div class="field"><label for="cRua">Rua</label><input type="text" id="cRua" placeholder="Ex: Rua Adhemar de Barros" /></div>
+            <div class="field"><label for="cNum">Número</label><input type="text" id="cNum" placeholder="Ex: 264" /></div>
+            <div class="field"><label for="cCep">CEP</label><input type="text" id="cCep" placeholder="Ex: 19600-000" /></div>
+            <div class="field"><label for="cVal">Valor (R$) *</label><input type="number" step="0.01" id="cVal" required /></div>
+            <div class="field"><label for="cArea">Área</label><input type="text" id="cArea" placeholder="240 m²" /></div>
+            <div class="field"><label for="cQua">Quartos</label><input type="text" id="cQua" placeholder="3 quartos (1 suíte)" /></div>
+            <div class="field"><label for="cBan">Banheiros</label><input type="text" id="cBan" placeholder="Ex: 2 banheiros" /></div>
+            <div class="field"><label for="cCoz">Cozinha</label><input type="text" id="cCoz" placeholder="Ex: Cozinha planejada" /></div>
+            <div class="field"><label for="cCom">Outros cômodos / Extras</label><input type="text" id="cCom" placeholder="Ex: Sala, área de serviço, churrasqueira" /></div>
+            <div class="field"><label for="cVag">Vagas</label><input type="text" id="cVag" placeholder="2 vagas" /></div>
+            <div class="field">
+              <label for="cSta">Status *</label>
+              <select id="cSta">
+                <option value="Ativo">Ativo</option>
+                <option value="Vendido">Vendido</option>
+                <option value="Alugado">Alugado</option>
+                <option value="Pausado">Pausado</option>
+              </select>
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end">
+              <label class="remember-row" for="cDestaque" style="margin-bottom:8px;color:var(--text);font-weight:700">
+                <input type="checkbox" id="cDestaque" />
+                <span>Marcar como Imóvel em Destaque</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="cFotoFile">Anexar fotos (várias sem limite)</label>
+              <input type="file" id="cFotoFile" accept="image/*" multiple />
+            </div>
+            <div class="field">
+              <label for="cFoto">URLs das Fotos (1 ou várias, separadas por vírgula/linha)</label>
+              <textarea id="cFoto" placeholder="https://... (opcional se anexar fotos)"></textarea>
+            </div>
+            <div class="field full"><label for="cDesc">Descrição</label><textarea id="cDesc"></textarea></div>
+          </div>
+          <button class="btn-primary-gold" type="submit" id="btnSave">Salvar imóvel</button>
+          <button class="btn-sm" style="padding:12px 16px;margin-left:8px" type="button" id="btnReset">Limpar</button>
+        </form>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Cód</th><th>Título</th><th>Cidade/Bairro</th><th>Finalidade</th><th>Valor</th><th>Status</th><th>Ações</th></tr>
+            </thead>
+            <tbody id="admRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+   <script>
+    const SB_URL = 'https://xvbiozhossoiojgbsehu.supabase.co';
+    const SB_KEY = 'sb_publishable_YDS7rR3uRaRlrpayGxvesA_xEKAcchi';
+    const W_VENDA = '5518997817100';
+    const W_LOC = '5518998070521';
+    const REMEMBER_KEY = 'hb_corretor_lembrar_v1';
+    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SB_URL, SB_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true }
+        })
+      : null;
+
+    let pubList = [];
+    let admList = [];
+    let cardPhotoIdxMap = {};
+    let activeGalPhotos = [];
+    let activeGalIdx = 0;
+
+    const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+    const esc = (s = '') => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    const norm = (s = '') => String(s).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    function formatEnderecoImovel(x) {
+      if (!x) return '';
+      const rua = String(x.rua || '').trim();
+      const numero = String(x.numero || '').trim();
+      const cep = String(x.cep || '').trim();
+      const linhaRuaNum = [rua, numero ? `nº ${numero}` : ''].filter(Boolean).join(', ');
+      const partes = [linhaRuaNum, cep ? `CEP: ${cep}` : ''].filter(Boolean);
+      return partes.join(' • ');
+    }
+
+    function loadRememberedLogin() {
+      try {
+        const raw = localStorage.getItem(REMEMBER_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.remember) {
+          document.getElementById('lRemember').checked = true;
+          if (saved.email) document.getElementById('lEmail').value = saved.email;
+          if (saved.pass) document.getElementById('lPass').value = saved.pass;
+        }
+      } catch (_) {}
+    }
+
+    function saveRememberedLogin(email, pass, remember) {
+      try {
+        if (remember) {
+          localStorage.setItem(REMEMBER_KEY, JSON.stringify({ remember: true, email, pass }));
+        } else {
+          localStorage.removeItem(REMEMBER_KEY);
+        }
+      } catch (_) {}
+    }
+
+    loadRememberedLogin();
+
+    function buildWaUrl(phone, text) {
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+    }
+
+    function openExternalWa(url) {
+      if (!url) return;
+      const win = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = url;
+      }
+    }
+
+    function splitPhotoString(raw) {
+      if (!raw || typeof raw !== 'string') return [];
+      const trimmed = raw.trim();
+      if (!trimmed) return [];
+
+      if (trimmed.startsWith('[')) {
+        try {
+          const parsed = JSON.parse(trimmed);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (_) {
+          const matches = [...trimmed.matchAll(/["']((?:https?:\/\/|data:image\/|\.?\/?)[^"'\]]+)["']/gi)];
+          if (matches.length) return matches.map((m) => m[1]);
+        }
+      }
+
+      const parts = [];
+      let current = '';
+      let inDataUri = false;
+
+      for (let i = 0; i < trimmed.length; i++) {
+        const ch = trimmed[i];
+        if (!inDataUri && trimmed.slice(i, i + 11).toLowerCase() === 'data:image/') {
+          inDataUri = true;
+          current += ch;
+          continue;
+        }
+        if (inDataUri) {
+          if (ch === '\n' || ch === '\r') {
+            inDataUri = false;
+            if (current.trim()) parts.push(current.trim());
+            current = '';
+          } else {
+            current += ch;
+          }
+          continue;
+        }
+        if (ch === '\n' || ch === '\r' || ch === ',') {
+          if (current.trim()) parts.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim()) parts.push(current.trim());
+      return parts;
+    }
+
+    function normalizePhotoUrl(u) {
+      if (!u || typeof u !== 'string') return '';
+      let s = u.trim();
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
+        s = s.slice(1, -1).trim();
+      }
+      if (!s) return '';
+      if (s.startsWith('data:image/')) {
+        if (s.includes(',') && s.length > 40 && s.length < 2500000) return s;
+        return '';
+      }
+      if (/^https?:\/\//i.test(s) || s.startsWith('/') || s.startsWith('./') || s.startsWith('../')) {
+        return s;
+      }
+      if (/^[a-z0-9.-]+\.[a-z]{2,}\/.+/i.test(s)) {
+        return 'https://' + s;
+      }
+      return '';
+    }
+
+    function getFotosImovel(x) {
+      const lista = [];
+      const add = (item) => {
+        if (!item) return;
+        if (Array.isArray(item)) {
+          item.forEach(add);
+          return;
+        }
+        splitPhotoString(String(item)).forEach((piece) => {
+          if (Array.isArray(piece)) {
+            piece.forEach(add);
+            return;
+          }
+          const normUrl = normalizePhotoUrl(String(piece));
+          if (normUrl && !lista.includes(normUrl)) {
+            lista.push(normUrl);
+          }
+        });
+      };
+      add(x && x.fotos);
+      add(x && x.foto_url);
+      return lista;
+    }
+
+    const msgFabio = 'Olá Fábio! Gostaria de falar sobre venda e financiamento de imóveis pela Habitat.';
+    const msgLoc = 'Olá! Gostaria de falar sobre locação de imóveis pela Habitat.';
+    const urlWaFabio = buildWaUrl(W_VENDA, msgFabio);
+    const urlWaLoc = buildWaUrl(W_LOC, msgLoc);
+
+    ['solWaFabio', 'fabWa'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.setAttribute('href', urlWaFabio);
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          openExternalWa(urlWaFabio);
+        });
+      }
+    });
+
+    const solWaLocEl = document.getElementById('solWaLoc');
+    if (solWaLocEl) {
+      solWaLocEl.setAttribute('href', urlWaLoc);
+      solWaLocEl.addEventListener('click', (e) => {
+        e.preventDefault();
+        openExternalWa(urlWaLoc);
+      });
+    }
+
+    const navDrawer = document.getElementById('navDrawer');
+    const btnMenu = document.getElementById('btnMenu');
+    if (btnMenu && navDrawer) {
+      btnMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navDrawer.classList.toggle('open');
+      });
+      navDrawer.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', () => navDrawer.classList.remove('open'));
+      });
+    }
+
+    const btnToggleFilter = document.getElementById('btnToggleFilter');
+    const filterPanel = document.getElementById('filterPanel');
+    const filterToggleLabel = document.getElementById('filterToggleLabel');
+    const filterCountBadge = document.getElementById('filterCountBadge');
+
+    function setFilterPanelOpen(open) {
+      if (!filterPanel || !btnToggleFilter || !filterToggleLabel) return;
+      filterPanel.classList.toggle('open', open);
+      btnToggleFilter.setAttribute('aria-expanded', open ? 'true' : 'false');
+      filterToggleLabel.textContent = open ? 'Fechar' : 'Abrir';
+    }
+
+    if (btnToggleFilter) {
+      btnToggleFilter.addEventListener('click', () => {
+        const isOpen = filterPanel && filterPanel.classList.contains('open');
+        setFilterPanelOpen(!isOpen);
+      });
+    }
+
+    function updateFilterBadge() {
+      const activeCount = [
+        document.getElementById('fCidade').value,
+        document.getElementById('fBairro').value,
+        document.getElementById('fFin').value,
+        document.getElementById('fTipo').value,
+        document.getElementById('fBusca').value.trim(),
+        document.getElementById('fValorMax').value.trim()
+      ].filter(Boolean).length;
+
+      if (filterCountBadge) {
+        filterCountBadge.textContent = String(activeCount);
+        filterCountBadge.classList.toggle('show', activeCount > 0);
+      }
+      if (btnToggleFilter) {
+        btnToggleFilter.classList.toggle('has-active', activeCount > 0);
+      }
+    }
+
+    function msg(txt, err = false) {
+      const el = document.getElementById('admMsg');
+      if (!el) return;
+      el.textContent = txt;
+      el.className = `msg show ${err ? 'err' : 'ok'}`;
+    }
+    function clearMsg() {
+      const el = document.getElementById('admMsg');
+      if (!el) return;
+      el.className = 'msg';
+      el.textContent = '';
+    }
+
+    async function loadPub() {
+      if (!sb) {
+        document.getElementById('countTxt').textContent = 'Erro ao conectar ao sistema';
+        return;
+      }
+      const { data, error } = await sb.from('imoveis').select('*').order('id', { ascending: false });
+      if (error) {
+        document.getElementById('countTxt').textContent = 'Erro ao carregar imóveis';
+        document.getElementById('grid').innerHTML = `<div class="prop-card"><div class="prop-body">Erro ao buscar imóveis: ${esc(error.message)}</div></div>`;
+        return;
+      }
+      pubList = (data || []).filter((x) => !x.status || norm(x.status) === 'ativo');
+      fillBairros();
+      drawPub();
+    }
+
+    function fillBairros() {
+      const cid = document.getElementById('fCidade').value;
+      const sel = document.getElementById('fBairro');
+      const cur = sel.value;
+
+      const base = cid
+        ? pubList.filter((x) => {
+            const c = norm(x.cidade);
+            const target = norm(cid);
+            return c === target || c.includes(target);
+          })
+        : pubList;
+
+      const mapBairros = new Map();
+      base.forEach((x) => {
+        const b = String(x.bairro || '').trim();
+        if (b && !mapBairros.has(norm(b))) {
+          mapBairros.set(norm(b), b);
+        }
+      });
+
+      const bais = [...mapBairros.values()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      sel.disabled = false;
+
+      if (!bais.length) {
+        sel.innerHTML = `<option value="">${cid ? 'Sem bairro cadastrado nessa cidade' : 'Todos os bairros'}</option>`;
+        sel.value = '';
+        return;
+      }
+
+      sel.innerHTML =
+        `<option value="">Todos os bairros</option>` +
+        bais.map((b) => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
+
+      if ([...mapBairros.keys()].includes(norm(cur))) {
+        const match = bais.find((b) => norm(b) === norm(cur));
+        if (match) sel.value = match;
+      } else {
+        sel.value = '';
+      }
+    }
+
+    function syncChips(cid) {
+      document.querySelectorAll('#cityChips .chip').forEach((btn) => {
+        btn.classList.toggle('active', norm(btn.dataset.city || '') === norm(cid));
+      });
+    }
+
+    function isImovelDestaque(x) {
+      if (!x) return false;
+      const raw = x.destaque !== undefined && x.destaque !== null ? x.destaque : x.em_destaque;
+      if (typeof raw === 'boolean') return raw;
+      if (typeof raw === 'number') return raw === 1;
+      const val = norm(String(raw ?? ''));
+      return val === 'true' || val === '1' || val === 'sim' || val === 'destaque' || val === 's';
+    }
+
+    function renderFeaturedStrip(list, fin) {
+      const strip = document.getElementById('featuredStrip');
+      const miniGrid = document.getElementById('featuredMiniGrid');
+      const titleEl = document.getElementById('featuredStripTitle');
+      if (!strip || !miniGrid) return;
+
+      const destaques = list.filter((x) => isImovelDestaque(x));
+      if (!destaques.length) {
+        strip.classList.remove('show');
+        miniGrid.innerHTML = '';
+        return;
+      }
+
+      if (titleEl) {
+        if (fin === 'Venda') {
+          titleEl.innerHTML = 'Destaques • <em>Venda</em>';
+        } else if (fin === 'Locação') {
+          titleEl.innerHTML = 'Destaques • <em>Locação</em>';
+        } else {
+          titleEl.innerHTML = 'Imóveis em <em>Destaque</em>';
+        }
+      }
+
+      strip.classList.add('show');
+      miniGrid.innerHTML = destaques.map((x) => {
+        const fotos = getFotosImovel(x);
+        const thumb = fotos[0] || '';
+        const isLoc = norm(x.finalidade).startsWith('locac');
+        return `
+          <div class="featured-mini-card" onclick="openDetails(${x.id})">
+            ${thumb ? `<img class="featured-mini-thumb" src="${esc(thumb)}" alt="${esc(x.titulo)}" loading="lazy" />` : `<div class="featured-mini-thumb" style="display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)">Sem foto</div>`}
+            <div class="featured-mini-info">
+              <span class="featured-mini-tag">★ Destaque • ${esc(x.finalidade || 'Imóvel')}</span>
+              <div class="featured-mini-name">${esc(x.titulo)}</div>
+              <div class="featured-mini-meta">${esc(x.bairro || '')}${x.bairro && x.cidade ? ' • ' : ''}${esc(x.cidade || '')}</div>
+              <div class="featured-mini-price">${brl(x.valor)}${isLoc ? ' / mês' : ''}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function drawPub() {
+      const cid = document.getElementById('fCidade').value;
+      const bai = document.getElementById('fBairro').value;
+      const fin = document.getElementById('fFin').value;
+      const tip = document.getElementById('fTipo').value;
+      const bus = norm(document.getElementById('fBusca').value);
+      const ord = 'recentes';
+      syncChips(cid);
+      updateFilterBadge();
+
+      const filtered = pubList.filter((x) => {
+        if (cid) {
+          const c = norm(x.cidade);
+          const target = norm(cid);
+          if (c !== target && !c.includes(target)) return false;
+        }
+        if (bai && norm(x.bairro) !== norm(bai)) return false;
+        if (fin && norm(x.finalidade) !== norm(fin)) return false;
+        if (tip && norm(x.tipo) !== norm(tip)) return false;
+        const valMaxRaw = document.getElementById('fValorMax').value;
+        const valMax = valMaxRaw ? Number(valMaxRaw) : 0;
+        if (valMax > 0 && Number(x.valor || 0) > valMax) return false;
+        if (bus) {
+          const blob = norm(`${x.codigo || ''} ${x.titulo || ''} ${x.cidade || ''} ${x.bairro || ''} ${x.rua || ''} ${x.numero || ''} ${x.cep || ''} ${x.tipo || ''} ${x.descricao || ''}`);
+          if (!blob.includes(bus)) return false;
+        }
+        return true;
+      });
+
+      const nonFeaturedFiltered = filtered.filter((x) => !isImovelDestaque(x));
+      const list = [...nonFeaturedFiltered].sort((a, b) => {
+        if (ord === 'menor') return Number(a.valor || 0) - Number(b.valor || 0);
+        if (ord === 'maior') return Number(b.valor || 0) - Number(a.valor || 0);
+        return Number(b.id || 0) - Number(a.id || 0);
+      });
+
+      renderFeaturedStrip(filtered, fin);
+      document.getElementById('countTxt').textContent = `${filtered.length} ${filtered.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}`;
+
+      const grid = document.getElementById('grid');
+      if (!list.length) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      const renderCard = (x) => {
+        const fotos = getFotosImovel(x);
+        const curIdx = fotos.length ? ((Number(cardPhotoIdxMap[x.id] || 0) % fotos.length) + fotos.length) % fotos.length : 0;
+        const curFoto = fotos.length ? fotos[curIdx] : '';
+        const phone = norm(x.finalidade).startsWith('locac') ? W_LOC : W_VENDA;
+        const waText = `Olá! Tenho interesse no imóvel ${x.codigo ? `[${x.codigo}] ` : ''}"${x.titulo}" em ${x.cidade} - ${x.bairro} (${brl(x.valor)}).`;
+        const waHref = buildWaUrl(phone, waText);
+        const media = fotos.length
+          ? `<img id="cardImg-${x.id}" src="${esc(curFoto)}" alt="${esc(x.titulo)}" loading="lazy" onerror="this.style.display='none'; if(this.nextElementSibling && this.nextElementSibling.classList.contains('no-photo-label')) this.nextElementSibling.style.display='inline-block';" /><span class="no-photo-label" style="display:none">Fotos em breve</span>`
+          : `<span class="no-photo-label">Fotos em breve</span>`;
+        const arrowsHtml = fotos.length > 1
+          ? `
+            <button class="card-nav-btn card-nav-prev" type="button" aria-label="Foto anterior" onclick="event.stopPropagation(); stepCardPhoto(${x.id}, -1)">‹</button>
+            <button class="card-nav-btn card-nav-next" type="button" aria-label="Próxima foto" onclick="event.stopPropagation(); stepCardPhoto(${x.id}, 1)">›</button>
+          `
+          : '';
+        const typeBadge = `${esc((x.finalidade || 'IMÓVEL').toUpperCase())} • ${esc((x.tipo || '').toUpperCase())}`;
+        const destaqueBadge = isImovelDestaque(x) ? `<span class="badge-destaque">★ Destaque</span>` : '';
+        return `
+          <article class="prop-card">
+            <div class="prop-media" data-prop-id="${x.id}" data-photo-count="${fotos.length}">
+              <div class="badge-group"><span class="badge-type">${typeBadge}</span>${destaqueBadge}</div>
+              ${x.codigo ? `<span class="badge-code">${esc(x.codigo)}</span>` : ''}
+              ${media}
+              ${arrowsHtml}
+              <div class="prop-loc-overlay">
+                <span class="loc-line"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.35-6-11a6 6 0 1 1 12 0c0 5.65-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span> ${esc(x.bairro || '')}${x.bairro && x.cidade ? ' • ' : ''}${esc(x.cidade || '')}</span>
+                ${fotos.length > 1 ? `<span id="cardCount-${x.id}" class="prop-photo-count"><span class="photo-pill-inner"><span class="inline-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.2"/></svg></span> ${curIdx + 1}/${fotos.length}</span></span>` : ''}
+              </div>
+            </div>
+            <div class="prop-body">
+              <div class="prop-price">${brl(x.valor)}${norm(x.finalidade).startsWith('locac') ? ' / mês' : ''}</div>
+              <h3 class="prop-title">${esc(x.titulo)}</h3>
+              ${x.descricao ? `<p class="prop-desc">${esc(x.descricao)}</p>` : ''}
+              <div class="prop-specs">
+                ${x.area ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21 21 3"/><path d="M6 18l-2-2"/><path d="M10 14l-2-2"/><path d="M14 10l-2-2"/><path d="M18 6l-2-2"/></svg></span> ${esc(x.area)}</div>` : ''}
+                ${x.quartos ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v4"/><path d="M7 14v-3h5v3"/></svg></span> ${esc(x.quartos)}</div>` : ''}
+                ${x.banheiros ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v3a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-3z"/><path d="M6 12V6a2 2 0 0 1 4 0"/></svg></span> ${esc(x.banheiros)}</div>` : ''}
+                ${x.cozinha ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="9" r="1.2"/><path d="M8 15h8"/></svg></span> ${esc(x.cozinha)}</div>` : ''}
+                ${x.comodos ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg></span> ${esc(x.comodos)}</div>` : ''}
+                ${x.vagas ? `<div class="spec-item"><span class="inline-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3.5h-2v-1.5H6v1.5H4V16z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg></span> ${esc(x.vagas)}</div>` : ''}
+              </div>
+              <div class="prop-btns">
+                <button class="btn-details" type="button" onclick="openDetails(${x.id})">Detalhes</button>
+                <a class="btn-wa-card" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        `;
+      };
+
+      const vendas = list.filter((x) => norm(x.finalidade).startsWith('vend'));
+      const locacoes = list.filter((x) => norm(x.finalidade).startsWith('locac'));
+      const outros = list.filter((x) => !norm(x.finalidade).startsWith('vend') && !norm(x.finalidade).startsWith('locac'));
+
+      const tracks = [];
+      if (vendas.length) {
+        tracks.push(`
+          <div class="track-section">
+            <div class="track-head">
+              <h2 class="track-title"><em>Venda</em></h2>
+              <span class="track-count">${vendas.length} ${vendas.length === 1 ? 'imóvel' : 'imóveis'}</span>
+            </div>
+            <div class="prop-grid">${vendas.map(renderCard).join('')}</div>
+          </div>
+        `);
+      }
+      if (locacoes.length) {
+        tracks.push(`
+          <div class="track-section">
+            <div class="track-head">
+              <h2 class="track-title"><em>Locação</em></h2>
+              <span class="track-count">${locacoes.length} ${locacoes.length === 1 ? 'imóvel' : 'imóveis'}</span>
+            </div>
+            <div class="prop-grid">${locacoes.map(renderCard).join('')}</div>
+          </div>
+        `);
+      }
+      if (outros.length) {
+        tracks.push(`
+          <div class="track-section">
+            <div class="track-head">
+              <h2 class="track-title">Outras <em>Opções</em></h2>
+              <span class="track-count">${outros.length} ${outros.length === 1 ? 'imóvel' : 'imóveis'}</span>
+            </div>
+            <div class="prop-grid">${outros.map(renderCard).join('')}</div>
+          </div>
+        `);
+      }
+
+      grid.innerHTML = `<div class="tracks-wrap">${tracks.join('')}</div>`;
+    }
+
+    const detModal = document.getElementById('detModal');
+    document.getElementById('btnCloseDet').addEventListener('click', () => detModal.classList.remove('open'));
+    detModal.addEventListener('click', (e) => {
+      if (e.target === detModal) detModal.classList.remove('open');
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    document.getElementById('grid').addEventListener('touchmove', (e) => {
+      const track = e.target.closest('.prop-grid');
+      if (track) {
+        e.stopPropagation();
+      }
+    }, { passive: true });
+
+    document.getElementById('grid').addEventListener('touchstart', (e) => {
+      const track = e.target.closest('.prop-grid');
+      if (track) e.stopPropagation();
+      const media = e.target.closest('.prop-media');
+      if (!media || Number(media.dataset.photoCount || 0) <= 1) return;
+      if (!e.touches || !e.touches.length) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    document.getElementById('grid').addEventListener('touchend', (e) => {
+      const track = e.target.closest('.prop-grid');
+      if (track) e.stopPropagation();
+      const media = e.target.closest('.prop-media');
+      if (!media || Number(media.dataset.photoCount || 0) <= 1) return;
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        const propId = Number(media.dataset.propId);
+        window.stepCardPhoto(propId, dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    window.stepCardPhoto = (id, delta) => {
+      const x = pubList.find((i) => i.id === id);
+      if (!x) return;
+      const fotos = getFotosImovel(x);
+      if (fotos.length <= 1) return;
+      const nextIdx = ((Number(cardPhotoIdxMap[id] || 0) + delta) % fotos.length + fotos.length) % fotos.length;
+      cardPhotoIdxMap[id] = nextIdx;
+      const imgEl = document.getElementById(`cardImg-${id}`);
+      if (imgEl) {
+        imgEl.style.display = 'block';
+        imgEl.src = fotos[nextIdx];
+      }
+      const countEl = document.getElementById(`cardCount-${id}`);
+      if (countEl) countEl.innerHTML = `<span class="photo-pill-inner"><span class="inline-ico"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.2"/></svg></span> ${nextIdx + 1}/${fotos.length}</span>`;
+    };
+
+    window.setGalPhoto = (idx) => {
+      if (!activeGalPhotos.length) return;
+      activeGalIdx = (idx + activeGalPhotos.length) % activeGalPhotos.length;
+      const mainImg = document.getElementById('detMainImg');
+      const counter = document.getElementById('detPhotoCounter');
+      if (mainImg) mainImg.src = activeGalPhotos[activeGalIdx];
+      if (counter) counter.textContent = `Foto ${activeGalIdx + 1} de ${activeGalPhotos.length}`;
+      document.querySelectorAll('.det-thumb-btn').forEach((btn, i) => {
+        btn.style.borderColor = i === activeGalIdx ? 'var(--gold)' : 'var(--line)';
+        btn.style.opacity = i === activeGalIdx ? '1' : '0.65';
+      });
+    };
+
+    window.openDetails = (id) => {
+      const x = pubList.find((i) => i.id === id);
+      if (!x) return;
+      const fotos = getFotosImovel(x);
+      activeGalPhotos = fotos;
+      activeGalIdx = 0;
+
+      const phone = norm(x.finalidade).startsWith('locac') ? W_LOC : W_VENDA;
+      const waText = `Olá! Quero mais informações sobre o imóvel ${x.codigo ? `[${x.codigo}] ` : ''}"${x.titulo}" em ${x.cidade} - ${x.bairro}.`;
+      const waHref = buildWaUrl(phone, waText);
+      document.getElementById('detTitle').textContent = x.titulo;
+
+      const enderecoDet = formatEnderecoImovel(x);
+
+      const galHtml = fotos.length
+        ? `
+          <div id="detSwipeBox" style="margin-bottom:14px">
+            <img id="detMainImg" src="${esc(fotos[0])}" alt="${esc(x.titulo)}" style="width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:block;touch-action:pan-y" />
+            ${fotos.length > 1 ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px">
+                <button class="btn-sm" type="button" onclick="setGalPhoto(activeGalIdx - 1)">← Anterior</button>
+                <span id="detPhotoCounter" style="font-size:12px;color:var(--gold);font-weight:700">Foto 1 de ${fotos.length}</span>
+                <button class="btn-sm" type="button" onclick="setGalPhoto(activeGalIdx + 1)">Próxima →</button>
+              </div>
+              <div style="display:flex;gap:8px;overflow-x:auto;padding-top:8px">
+                ${fotos.map((u, i) => `
+                  <button type="button" class="det-thumb-btn" onclick="setGalPhoto(${i})" style="padding:0;border:2px solid ${i === 0 ? 'var(--gold)' : 'var(--line)'};border-radius:8px;overflow:hidden;flex-shrink:0;width:64px;height:48px;background:var(--surface-2);cursor:pointer;opacity:${i === 0 ? '1' : '0.65'}">
+                    <img src="${esc(u)}" alt="Foto ${i + 1}" style="width:100%;height:100%;object-fit:cover;display:block" />
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `
+        : `<p style="color:var(--muted);font-size:13px;margin-bottom:12px">Fotos em breve</p>`;
+
+      document.getElementById('detBody').innerHTML = `
+        ${galHtml}
+        <p style="color:var(--gold);font-weight:700;margin-bottom:6px">${esc(x.finalidade)} • ${esc(x.tipo)} ${x.codigo ? `• ${esc(x.codigo)}` : ''}</p>
+        <p style="font-size:24px;font-weight:800;color:var(--gold-bright);margin-bottom:8px">${brl(x.valor)}${norm(x.finalidade).startsWith('locac') ? ' / mês' : ''}</p>
+        <p class="loc-line" style="color:var(--muted);margin-bottom:6px"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.35-6-11a6 6 0 1 1 12 0c0 5.65-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg></span> ${esc(x.bairro || '')}${x.bairro && x.cidade ? ' • ' : ''}${esc(x.cidade || '')}</p>
+        ${enderecoDet ? `<p class="loc-line" style="color:var(--text);font-size:13px;margin-bottom:10px"><span class="inline-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-6h4v6"/></svg></span> ${esc(enderecoDet)}</p>` : ''}
+        <p style="font-size:13px;color:var(--text);margin-bottom:12px">${[x.area, x.quartos, x.banheiros, x.cozinha, x.comodos, x.vagas].filter(Boolean).join('  •  ')}</p>
+        ${x.descricao ? `<p style="color:var(--muted);margin-bottom:18px">${esc(x.descricao)}</p>` : ''}
+        <a class="btn-primary-gold" style="width:100%" href="${waHref}" target="_blank" rel="noopener">Falar no WhatsApp</a>
+      `;
+      const detImg = document.getElementById('detMainImg');
+      if (detImg && fotos.length > 1) {
+        let dStartX = 0;
+        let dStartY = 0;
+        detImg.addEventListener('touchstart', (e) => {
+          if (!e.touches || !e.touches.length) return;
+          dStartX = e.touches[0].clientX;
+          dStartY = e.touches[0].clientY;
+        }, { passive: true });
+        detImg.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - dStartX;
+          const dy = e.changedTouches[0].clientY - dStartY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            window.setGalPhoto(activeGalIdx + (dx < 0 ? 1 : -1));
+          }
+        }, { passive: true });
+      }
+      detModal.classList.add('open');
+    };
+
+    document.getElementById('fCidade').addEventListener('change', () => {
+      document.getElementById('fBairro').value = '';
+      fillBairros();
+      drawPub();
+    });
+    ['fBairro', 'fFin', 'fTipo', 'fBusca', 'fValorMax'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', drawPub);
+      document.getElementById(id).addEventListener('change', drawPub);
+    });
+    document.querySelectorAll('#cityChips .chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.getElementById('fCidade').value = btn.dataset.city || '';
+        document.getElementById('fBairro').value = '';
+        fillBairros();
+        drawPub();
+      });
+    });
+    document.getElementById('btnClearFilters').addEventListener('click', () => {
+      document.getElementById('filterPanel').reset();
+      fillBairros();
+      drawPub();
+    });
+
+    const admModal = document.getElementById('admModal');
+    window.openAdm = async function openAdm() {
+      clearMsg();
+      loadRememberedLogin();
+      if (admModal) admModal.classList.add('open');
+      if (!sb) {
+        msg('Conexão com Supabase não iniciada. Recarregue a página.', true);
+        return;
+      }
+      await checkSession();
+    };
+
+    const btnOpenAdm = document.getElementById('btnOpenAdm');
+    if (btnOpenAdm) btnOpenAdm.addEventListener('click', openAdm);
+
+    const brandEl = document.querySelector('header .brand');
+    if (brandEl) {
+      let tapCount = 0;
+      let tapTimer = null;
+      brandEl.addEventListener('click', () => {
+        tapCount += 1;
+        if (tapTimer) clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+        }, 700);
+        if (tapCount >= 3) {
+          tapCount = 0;
+          if (tapTimer) clearTimeout(tapTimer);
+          if (navDrawer) navDrawer.classList.remove('open');
+          openAdm();
+        }
+      });
+    }
+
+    const btnCloseAdm = document.getElementById('btnCloseAdm');
+    if (btnCloseAdm && admModal) {
+      btnCloseAdm.addEventListener('click', () => admModal.classList.remove('open'));
+      admModal.addEventListener('click', (e) => {
+        if (e.target === admModal) admModal.classList.remove('open');
+      });
+    }
+
+    async function checkSession() {
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
+        if (error) {
+          document.getElementById('loginBox').style.display = 'block';
+          document.getElementById('dashBox').style.display = 'none';
+          msg('Erro ao verificar sessão: ' + error.message, true);
+          return;
+        }
+        if (session && session.user) {
+          document.getElementById('loginBox').style.display = 'none';
+          document.getElementById('dashBox').style.display = 'block';
+          document.getElementById('whoTxt').textContent = session.user.email;
+          await loadAdm();
+        } else {
+          document.getElementById('loginBox').style.display = 'block';
+          document.getElementById('dashBox').style.display = 'none';
+        }
+      } catch (err) {
+        document.getElementById('loginBox').style.display = 'block';
+        document.getElementById('dashBox').style.display = 'none';
+        msg('Falha ao abrir sessão: ' + (err && err.message ? err.message : 'erro inesperado'), true);
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+      const email = document.getElementById('lEmail').value.trim();
+      const password = document.getElementById('lPass').value;
+      const remember = document.getElementById('lRemember').checked;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return msg('Login inválido: ' + error.message, true);
+      saveRememberedLogin(email, password, remember);
+      msg('Sessão iniciada.');
+      await checkSession();
+    });
+
+    document.getElementById('btnOut').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      resetForm();
+      await checkSession();
+    });
+
+    async function loadAdm() {
+      const { data, error } = await sb.from('imoveis').select('*').order('id', { ascending: false });
+      if (error) return msg('Erro ao listar imóveis: ' + error.message, true);
+      admList = data || [];
+      drawAdm();
+    }
+
+    function drawAdm() {
+      const tb = document.getElementById('admRows');
+      if (!admList.length) {
+        tb.innerHTML = `<tr><td colspan="7">Sem imóveis cadastrados.</td></tr>`;
+        return;
+      }
+      tb.innerHTML = admList.map((x) => `
+        <tr>
+          <td>${esc(x.codigo || '-')}</td>
+          <td>${esc(x.titulo)}</td>
+          <td>${esc(x.cidade)} / ${esc(x.bairro)}</td>
+          <td>${esc(x.finalidade)}</td>
+          <td>${brl(x.valor)}</td>
+          <td>${esc(x.status)}</td>
+          <td>
+            <button class="btn-sm" type="button" onclick="startEdit(${x.id})">Editar</button>
+            <button class="btn-sm btn-del" type="button" onclick="remItem(${x.id})">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function resetForm() {
+      document.getElementById('cadForm').reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('btnSave').textContent = 'Salvar imóvel';
+    }
+    document.getElementById('btnReset').addEventListener('click', resetForm);
+
+    async function fileToCompressedDataUrl(file, maxW = 900, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / (img.width || maxW));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function resolveFotosUrls() {
+      const fileInput = document.getElementById('cFotoFile');
+      const urlInput = document.getElementById('cFoto').value;
+      const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
+
+      if (files.length > 0) {
+        const uploadedList = [];
+        for (const file of files) {
+          let uploadedUrl = null;
+          try {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            const path = `fotos/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error } = await sb.storage.from('imoveis').upload(path, file, { upsert: false });
+            if (!error) {
+              const { data } = sb.storage.from('imoveis').getPublicUrl(path);
+              if (data && data.publicUrl) uploadedUrl = data.publicUrl;
+            }
+          } catch (_) {}
+
+          if (uploadedUrl) {
+            if (!uploadedList.includes(uploadedUrl)) uploadedList.push(uploadedUrl);
+          } else {
+            try {
+              const compressed = await fileToCompressedDataUrl(file, 850, 0.72);
+              const cleanData = normalizePhotoUrl(compressed);
+              if (cleanData && !uploadedList.includes(cleanData)) uploadedList.push(cleanData);
+            } catch (_) {}
+          }
+        }
+        return uploadedList;
+      }
+
+      const urls = [];
+      splitPhotoString(urlInput).forEach((rawU) => {
+        const cleanU = normalizePhotoUrl(String(rawU));
+        if (cleanU && !urls.includes(cleanU)) urls.push(cleanU);
+      });
+      return urls;
+    }
+
+    window.startEdit = (id) => {
+      const x = admList.find((i) => i.id === id);
+      if (!x) return;
+      const fotos = getFotosImovel(x);
+      document.getElementById('editId').value = x.id;
+      document.getElementById('cCod').value = x.codigo || '';
+      document.getElementById('cTit').value = x.titulo || '';
+      document.getElementById('cFin').value = x.finalidade || 'Venda';
+      document.getElementById('cTipo').value = x.tipo || 'Casa';
+      document.getElementById('cCid').value = x.cidade || 'Rancharia';
+      document.getElementById('cBai').value = x.bairro || '';
+      document.getElementById('cRua').value = x.rua || '';
+      document.getElementById('cNum').value = x.numero || '';
+      document.getElementById('cCep').value = x.cep || '';
+      document.getElementById('cVal').value = x.valor ?? '';
+      document.getElementById('cArea').value = x.area || '';
+      document.getElementById('cQua').value = x.quartos || '';
+      document.getElementById('cBan').value = x.banheiros || '';
+      document.getElementById('cCoz').value = x.cozinha || '';
+      document.getElementById('cCom').value = x.comodos || '';
+      document.getElementById('cVag').value = x.vagas || '';
+      document.getElementById('cSta').value = x.status || 'Ativo';
+      document.getElementById('cDestaque').checked = isImovelDestaque(x);
+      document.getElementById('cFotoFile').value = '';
+      document.getElementById('cFoto').value = fotos.join('\n');
+      document.getElementById('cDesc').value = x.descricao || '';
+      document.getElementById('btnSave').textContent = 'Atualizar imóvel';
+    };
+
+    window.remItem = async (id) => {
+      if (!confirm('Excluir este imóvel?')) return;
+      const { error } = await sb.from('imoveis').delete().eq('id', id);
+      if (error) return msg('Erro ao excluir: ' + error.message, true);
+      msg('Imóvel excluído.');
+      await Promise.all([loadAdm(), loadPub()]);
+    };
+
+    document.getElementById('cadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMsg();
+      const btnSave = document.getElementById('btnSave');
+      const oldLabel = btnSave.textContent;
+      btnSave.disabled = true;
+      btnSave.textContent = 'Salvando...';
+
+      try {
+        const fotosArr = await resolveFotosUrls();
+        const id = document.getElementById('editId').value;
+        const destaqueChecked = Boolean(document.getElementById('cDestaque') && document.getElementById('cDestaque').checked);
+        const baseRow = {
+          codigo: document.getElementById('cCod').value.trim() || null,
+          titulo: document.getElementById('cTit').value.trim(),
+          finalidade: document.getElementById('cFin').value,
+          tipo: document.getElementById('cTipo').value,
+          cidade: document.getElementById('cCid').value,
+          bairro: document.getElementById('cBai').value.trim(),
+          rua: document.getElementById('cRua').value.trim() || null,
+          numero: document.getElementById('cNum').value.trim() || null,
+          cep: document.getElementById('cCep').value.trim() || null,
+          valor: Number(document.getElementById('cVal').value || 0),
+          area: document.getElementById('cArea').value.trim() || null,
+          quartos: document.getElementById('cQua').value.trim() || null,
+          banheiros: document.getElementById('cBan').value.trim() || null,
+          cozinha: document.getElementById('cCoz').value.trim() || null,
+          comodos: document.getElementById('cCom').value.trim() || null,
+          vagas: document.getElementById('cVag').value.trim() || null,
+          status: document.getElementById('cSta').value,
+          destaque: destaqueChecked,
+          foto_url: fotosArr[0] || null,
+          descricao: document.getElementById('cDesc').value.trim() || null
+        };
+
+        let res = id
+          ? await sb.from('imoveis').update({ ...baseRow, fotos: fotosArr }).eq('id', Number(id))
+          : await sb.from('imoveis').insert({ ...baseRow, fotos: fotosArr });
+
+        const errMsgLower = String((res.error && res.error.message) || '').toLowerCase();
+        if (res.error && (errMsgLower.includes('fotos') || errMsgLower.includes('banheiros') || errMsgLower.includes('cozinha') || errMsgLower.includes('comodos') || errMsgLower.includes('destaque'))) {
+          const fallbackRow = { ...baseRow };
+          delete fallbackRow.banheiros;
+          delete fallbackRow.cozinha;
+          delete fallbackRow.comodos;
+          delete fallbackRow.destaque;
+          res = id
+            ? await sb.from('imoveis').update(fallbackRow).eq('id', Number(id))
+            : await sb.from('imoveis').insert(fallbackRow);
+        }
+        if (res.error && String(res.error.message || '').toLowerCase().includes('fotos')) {
+          res = id
+            ? await sb.from('imoveis').update(baseRow).eq('id', Number(id))
+            : await sb.from('imoveis').insert(baseRow);
+        }
+
+        if (res.error) return msg('Erro ao salvar: ' + res.error.message, true);
+        msg(id ? 'Atualizado com sucesso.' : 'Cadastrado com sucesso.');
+        resetForm();
+        await Promise.all([loadAdm(), loadPub()]);
+      } finally {
+        btnSave.disabled = false;
+        btnSave.textContent = oldLabel;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (detModal && detModal.classList.contains('open')) detModal.classList.remove('open');
+        if (admModal && admModal.classList.contains('open')) admModal.classList.remove('open');
+      }
+    });
+
+    loadPub();
+  </script>
+</body>
+</html>
