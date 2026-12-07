@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habitat — Negócios Imobiliários</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b0b0b;
+      color: #f5f5f5;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header.container {
+      padding-top: 14px;
+      padding-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    h2 {
+      margin: 18px 0 12px;
+      font-size: 24px;
+    }
+
+    .prop-grid {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 4px;
+      scroll-padding-right: 16px;
+      padding-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .prop-card {
+      flex: 0 0 calc(100% - 28px);
+      max-width: 360px;
+      scroll-snap-align: start;
+      background: #141414;
+      border: 1px solid #262626;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .prop-badge {
+      display: inline-block;
+      background: #eab308;
+      color: #111111;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .prop-title {
+      margin: 8px 0 4px;
+      font-size: 18px;
+    }
+
+    .prop-location {
+      font-size: 13px;
+      color: #b3b3b3;
+    }
+
+    .prop-price {
+      font-size: clamp(20px, 5.5vw, 25px);
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      margin: 4px 0;
+    }
+
+    .prop-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn {
+      flex: 1;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-whatsapp {
+      background: #22c55e;
+      color: #0b0b0b;
+    }
+
+    .btn-details {
+      background: #222222;
+      color: #f5f5f5;
+      border: 1px solid #3a3a3a;
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <img src="logo.png" alt="Habitat" class="brand-logo" />
+  </header>
+
+  <main class="container">
+    <h2>Locação</h2>
+    <div id="locacao-grid" class="prop-grid"></div>
+  </main>
+
+  <script>
+    const imoveis = [
+      {
+        codigo: "8474",
+        tipo: "LOCAÇÃO • CASA",
+        titulo: "Casa em Rancharia",
+        local: "Rancharia",
+        preco: "R$ 343 / mês",
+        whatsapp: "https://wa.me/5518999999999"
+      },
+      {
+        codigo: "8475",
+        tipo: "LOCAÇÃO • CASA",
+        titulo: "Casa Próxima ao Centro",
+        local: "Rancharia",
+        preco: "R$ 850 / mês",
+        whatsapp: "https://wa.me/5518999999999"
+      }
+    ];
+
+    const grid = document.getElementById("locacao-grid");
+
+    imoveis.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = "prop-card";
+      card.innerHTML = `
+        <div>
+          <span class="prop-badge">${item.tipo}</span>
+          <h3 class="prop-title">${item.titulo}</h3>
+          <div class="prop-location">Cód. ${item.codigo} • ${item.local}</div>
+        </div>
+        <div class="prop-price">${item.preco}</div>
+        <div class="prop-actions">
+          <a href="${item.whatsapp}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">WhatsApp</a>
+          <button type="button" class="btn btn-details">Detalhes</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
