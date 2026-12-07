@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habitat — Negócios Imobiliários</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #09090b;
+      --bg-surface: #121216;
+      --bg-card: #16161b;
+      --bg-elevated: #1d1d24;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-gold: rgba(234, 179, 8, 0.35);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-gold: #eab308;
+      --accent-gold-hover: #facc15;
+      --accent-whatsapp: #22c55e;
+      --accent-whatsapp-text: #07130b;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-card: 16px;
+      --radius-btn: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Cabeçalho */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 70px;
+      gap: 14px;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+      min-width: 0;
+    }
+
+    .brand-logo {
+      height: 44px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-gold);
+    }
+
+    .menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      padding: 12px 20px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      gap: 10px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text-primary);
+      text-decoration: none;
+      padding: 8px 4px;
+      font-size: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+      .menu-toggle,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Barra de filtros */
+    .filter-bar {
+      padding: 18px 0 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .filter-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-pill.active,
+    .filter-pill:hover {
+      border-color: var(--accent-gold);
+      color: var(--bg-page);
+      background: var(--accent-gold);
+    }
+
+    /* Seções e trilho horizontal */
+    .section-block {
+      padding: 24px 0 12px;
+    }
+
+    .section-heading {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 6vw, 40px);
+      font-weight: 600;
+      font-style: italic;
+      margin: 0 0 14px;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    /* Ajuste anti-corte no trilho horizontal mobile e fim da faixa */
+    .prop-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-left: 20px;
+      scroll-padding-right: 20px;
+      padding-left: 2px;
+      padding-right: 20px;
+      padding-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(234, 179, 8, 0.4) transparent;
+    }
+
+    .prop-grid::after {
+      content: "";
+      flex: 0 0 8px;
+      height: 1px;
+    }
+
+    .prop-card {
+      flex: 0 0 calc(100% - 36px);
+      max-width: 340px;
+      scroll-snap-align: start;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .prop-card:hover {
+      border-color: var(--border-gold);
+    }
+
+    .prop-media {
+      position: relative;
+      height: 164px;
+      background: linear-gradient(145deg, #1b1b22 0%, #101014 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .prop-code {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(9, 9, 11, 0.85);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .prop-placeholder-tag {
+      font-size: 13px;
+      color: var(--text-secondary);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .prop-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .prop-badge {
+      align-self: flex-start;
+      background: var(--accent-gold);
+      color: #09090b;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .prop-location {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .prop-price {
+      font-size: clamp(19px, 5vw, 24px);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.2;
+      margin: 2px 0;
+    }
+
+    .prop-title {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .prop-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 12px;
+      border-radius: var(--radius-btn);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: filter 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-whatsapp {
+      background: var(--accent-whatsapp);
+      color: var(--accent-whatsapp-text);
+    }
+
+    .btn-details {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    /* Atendimento e rodapé */
+    .contact-section {
+      margin-top: 32px;
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .contact-kicker {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .contact-heading {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 7vw, 48px);
+      font-weight: 600;
+      margin: 0 0 12px;
+      line-height: 1.1;
+    }
+
+    .contact-heading em {
+      font-style: italic;
+      color: var(--accent-gold);
+    }
+
+    .contact-copy {
+      max-width: 540px;
+      margin: 0 auto 24px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .contact-card {
+      max-width: 440px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      text-align: left;
+    }
+
+    .contact-card-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin: 0 0 4px;
+    }
+
+    .contact-card-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+    }
+
+    /* Modal de detalhes */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-card);
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-close {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-link" id="top">
+        <img src="logo.png" alt="Habitat — Negócios Imobiliários" class="brand-logo" />
+        <div class="brand-meta">
+          <span class="brand-name">Habitat</span>
+          <span class="brand-sub">Negócios Imobiliários • CRECI 97452-F / 022782-J</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#locacao">Locação</a>
+        <a href="#venda">Venda</a>
+        <a href="#atendimento">Atendimento</a>
+      </nav>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        &#9776;
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#locacao" class="drawer-link">Locação</a>
+      <a href="#venda" class="drawer-link">Venda</a>
+      <a href="#atendimento" class="drawer-link">Atendimento</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="filter-bar" role="group" aria-label="Filtrar imóveis">
+      <button type="button" class="filter-pill active" data-filter="todos">Todos</button>
+      <button type="button" class="filter-pill" data-filter="casa">Casas</button>
+      <button type="button" class="filter-pill" data-filter="kitnet">Kitnets / Edículas</button>
+    </div>
+
+    <section class="section-block" id="locacao" aria-labelledby="heading-locacao">
+      <h2 class="section-heading" id="heading-locacao">Locação</h2>
+      <div class="prop-grid" id="grid-locacao"></div>
+    </section>
+
+    <section class="section-block" id="venda" aria-labelledby="heading-venda">
+      <h2 class="section-heading" id="heading-venda">Venda</h2>
+      <div class="prop-grid" id="grid-venda"></div>
+    </section>
+
+    <section class="contact-section" id="atendimento">
+      <div class="contact-kicker">Canais Diretos</div>
+      <h2 class="contact-heading">Atendimento <em>Especializado</em></h2>
+      <p class="contact-copy">
+        Fale diretamente com nossa equipe para agendar visitas, tirar dúvidas sobre locação, compra ou financiamento.
+      </p>
+
+      <div class="contact-card">
+        <h3 class="contact-card-title">Habitat Negócios Imobiliários</h3>
+        <p class="contact-card-sub">Atendimento rápido via WhatsApp • Rancharia e região</p>
+        <a
+          href="https://wa.me/5518999999999?text=Ol%C3%A1%2C%20gostaria%20de%20atendimento%20com%20a%20Habitat%20Im%C3%B3veis."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-whatsapp"
+          style="width: 100%;"
+        >
+          Chamar no WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="margin: 0; font-size: 20px;">Detalhes do imóvel</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Fechar">&times;</button>
+      </div>
+      <p id="modalMeta" style="margin: 0 0 8px; font-size: 13px; color: var(--text-secondary);"></p>
+      <p id="modalPrice" style="margin: 0 0 12px; font-size: 22px; font-weight: 700; color: var(--accent-gold);"></p>
+      <p id="modalDesc" style="margin: 0 0 18px; font-size: 14px; color: var(--text-primary);"></p>
+      <a id="modalWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp" style="width: 100%;">
+        Consultar no WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const WHATSAPP_BASE = "https://wa.me/5518999999999";
+
+    const imoveis = [
+      {
+        codigo: "8474",
+        finalidade: "locacao",
+        categoria: "casa",
+        badge: "LOCAÇÃO • CASA",
+        local: "Rancharia",
+        preco: "R$ 343 / mês",
+        titulo: "Casa em Rancharia",
+        descricao: "Imóvel disponível para locação em Rancharia. Consulte condições e disponibilidade."
+      },
+      {
+        codigo: "8475",
+        finalidade: "locacao",
+        categoria: "casa",
+        badge: "LOCAÇÃO • CASA",
+        local: "Centro • Rancharia",
+        preco: "R$ 780 / mês",
+        titulo: "Casa Próxima ao Centro",
+        descricao: "Casa bem localizada com fácil acesso a comércios e serviços em Rancharia."
+      },
+      {
+        codigo: "8476",
+        finalidade: "locacao",
+        categoria: "kitnet",
+        badge: "LOCAÇÃO • KITNET",
+        local: "Jardim • Rancharia",
+        preco: "R$ 520 / mês",
+        titulo: "Kitnet Prática",
+        descricao: "Opção compacta e funcional para locação mensal em Rancharia."
+      },
+      {
+        codigo: "9101",
+        finalidade: "venda",
+        categoria: "casa",
+        badge: "VENDA • CASA",
+        local: "Rancharia",
+        preco: "R$ 265.000",
+        titulo: "Casa Residencial em Rancharia",
+        descricao: "Excelente oportunidade de compra com possibilidade de análise para financiamento."
+      },
+      {
+        codigo: "9102",
+        finalidade: "venda",
+        categoria: "casa",
+        badge: "VENDA • CASA",
+        local: "Bairro Residencial • Rancharia",
+        preco: "R$ 340.000",
+        titulo: "Casa com Amplo Quintal",
+        descricao: "Imóvel residencial espaçoso em bairro tranquilo de Rancharia."
+      }
+    ];
+
+    let filtroAtivo = "todos";
+
+    function montarCartao(item) {
+      const msg = encodeURIComponent(`Olá! Tenho interesse no imóvel Cód. ${item.codigo} (${item.titulo} - ${item.preco}).`);
+      const card = document.createElement("article");
+      card.className = "prop-card";
+      card.innerHTML = `
+        <div>
+          <div class="prop-media">
+            <span class="prop-code">${item.codigo}</span>
+            <span class="prop-placeholder-tag">Cód. ${item.codigo} • ${item.local}</span>
+          </div>
+          <div class="prop-body">
+            <span class="prop-badge">${item.badge}</span>
+            <div class="prop-location">${item.local}</div>
+            <div class="prop-price">${item.preco}</div>
+            <h3 class="prop-title">${item.titulo}</h3>
+            <div class="prop-actions">
+              <a href="${WHATSAPP_BASE}?text=${msg}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">WhatsApp</a>
+              <button type="button" class="btn btn-details" data-codigo="${item.codigo}">Detalhes</button>
+            </div>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function renderizarImoveis() {
+      const gridLocacao = document.getElementById("grid-locacao");
+      const gridVenda = document.getElementById("grid-venda");
+      gridLocacao.innerHTML = "";
+      gridVenda.innerHTML = "";
+
+      const filtrados = imoveis.filter((item) => {
+        if (filtroAtivo === "todos") return true;
+        return item.categoria === filtroAtivo;
+      });
+
+      filtrados.forEach((item) => {
+        const card = montarCartao(item);
+        if (item.finalidade === "locacao") {
+          gridLocacao.appendChild(card);
+        } else if (item.finalidade === "venda") {
+          gridVenda.appendChild(card);
+        }
+      });
+
+      if (!gridLocacao.children.length) {
+        gridLocacao.innerHTML = `<p style="color: var(--text-secondary); margin: 8px 0;">Nenhum imóvel de locação neste filtro.</p>`;
+      }
+      if (!gridVenda.children.length) {
+        gridVenda.innerHTML = `<p style="color: var(--text-secondary); margin: 8px 0;">Nenhum imóvel de venda neste filtro.</p>`;
+      }
+    }
+
+    // Filtros
+    document.querySelectorAll(".filter-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        filtroAtivo = btn.dataset.filter;
+        renderizarImoveis();
+      });
+    });
+
+    // Menu mobile
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = mobileDrawer.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+    document.querySelectorAll(".drawer-link").forEach((link) => {
+      link.addEventListener("click", () => {
+        mobileDrawer.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Modal de detalhes
+    const modal = document.getElementById("detailModal");
+    const modalClose = document.getElementById("modalClose");
+
+    document.addEventListener("click", (e) => {
+      const detailBtn = e.target.closest(".btn-details");
+      if (detailBtn) {
+        const codigo = detailBtn.dataset.codigo;
+        const item = imoveis.find((i) => i.codigo === codigo);
+        if (item) {
+          document.getElementById("modalTitle").textContent = item.titulo;
+          document.getElementById("modalMeta").textContent = `${item.badge} • Cód. ${item.codigo} • ${item.local}`;
+          document.getElementById("modalPrice").textContent = item.preco;
+          document.getElementById("modalDesc").textContent = item.descricao;
+          const msg = encodeURIComponent(`Olá! Gostaria de mais detalhes sobre o imóvel Cód. ${item.codigo} (${item.titulo}).`);
+          document.getElementById("modalWhatsapp").href = `${WHATSAPP_BASE}?text=${msg}`;
+          modal.classList.add("open");
+        }
+      }
+    });
+
+    modalClose.addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    renderizarImoveis();
+  </script>
+</body>
+</html>
